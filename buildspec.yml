@@ -1,0 +1,49 @@
+version: 0.2
+
+env:
+  variables:
+    PYTHONUNBUFFERED: "1"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - echo "Installation des dependances..."
+      - python --version
+      - pip install --upgrade pip
+      - pip install -r requirements.txt
+      - pip install pytest flake8
+
+  pre_build:
+    commands:
+      - echo "Verification du code (lint)..."
+      - flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+  build:
+    commands:
+      - echo "Lancement des tests..."
+      - mkdir -p reports
+      - pytest --junitxml=reports/test-results.xml
+
+  post_build:
+    commands:
+      - echo "Build termine le $(date)"
+
+reports:
+  pytest-reports:
+    files:
+      - "test-results.xml"
+    base-directory: reports
+    file-format: JUNITXML
+
+artifacts:
+  files:
+    - "**/*"
+  exclude-paths:
+    - ".git/**/*"
+    - "**/__pycache__/**/*"
+
+cache:
+  paths:
+    - "/root/.cache/pip/**/*"
